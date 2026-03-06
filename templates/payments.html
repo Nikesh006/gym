@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-size: 2.75rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.5rem; color: white;">PAYMENT <span>LEDGER</span></h1>
+            <p class="dashboard-subtitle">FINANCIAL TRANSACTION ARCHIVE</p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: flex-end;">
+            {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('add_payment') }}" class="premium-btn" style="width: auto; height: 45px; padding: 0 1.5rem; text-decoration: none; display: flex; align-items: center; gap: 10px; border-radius: 12px; font-size: 0.8rem;">
+                    <i class="fas fa-plus-circle"></i> <span>RECORD PAYMENT</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="data-card" style="margin-top: 2rem; overflow: hidden;">
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th>TRANSACTION ID</th>
+                    {% if current_user.role == 'admin' %}
+                        <th>ATHLETE</th>
+                    {% endif %}
+                    <th>AMOUNT</th>
+                    <th>DATE RECORDED</th>
+                    <th>STATUS</th>
+                    <th style="text-align: right;">INVOICE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td style="color: var(--text-secondary); font-size: 0.8rem;">#INV-{{ "%04d"|format(payment.id) }}</td>
+                        {% if current_user.role == 'admin' %}
+                            <td style="color: white; font-weight: 700;">{{ payment.member.full_name if payment.member else 'ID: ' ~ payment.member_id }}</td>
+                        {% endif %}
+                        <td style="color: var(--text-accent); font-weight: 800; font-size: 1.1rem;">₹{{ "%.2f"|format(payment.amount) }}</td>
+                        <td style="color: var(--text-secondary);">{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <span style="background: rgba(255, 122, 0, 0.1); color: var(--primary-orange); padding: 0.4rem 1rem; border-radius: 12px; font-size: 0.75rem; font-weight: 800; border: 1px solid rgba(255, 122, 0, 0.2);">
+                                {{ payment.status.upper() }}
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <a href="{{ url_for('download_invoice', payment_id=payment.id) }}" style="color: var(--primary-orange); text-decoration: none; font-size: 1.2rem; transition: 0.3s;" title="Download PDF Invoice">
+                                <i class="fas fa-file-download"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="padding: 4rem; text-align: center; color: var(--text-secondary);">
+                            <i class="fas fa-receipt" style="font-size: 2.5rem; opacity: 0.2; display: block; margin-bottom: 1.5rem;"></i>
+                            NO FINANCIAL RECORDS DISCOVERED
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

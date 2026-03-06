@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+ENV/
+.env
+
+# Database (Exclude SQLite for safety)
+*.db
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project Specific
+static/uploads/*
+!static/uploads/.gitkeep
+gym-master/__pycache__/
+*.zip
+*.sql
+gym_data_csv/
+export_to_csv.py

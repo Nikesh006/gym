@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-card" style="width: 520px;">
+    <h2 class="typing-text" style="font-size: 3rem; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 0.5rem;">ONBOARDING</h2>
+    <p style="color: var(--text-dim); margin-bottom: 3.5rem; font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; opacity: 0; ">JOIN ELITE NETWORK</p>
+    
+    <form method="POST" enctype="multipart/form-data">
+        <div style="margin-bottom: 2rem; text-align: center;">
+            <label for="profile_pic" style="cursor: pointer; display: inline-block;">
+                <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.03); border: 2px dashed var(--glass-border); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.3s;" id="pic-preview">
+                    <i class="fas fa-camera" style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 3px;"></i>
+                    <span style="font-size: 0.4rem; font-weight: 800; color: var(--text-dim); letter-spacing: 1px;">PHOTO</span>
+                </div>
+            </label>
+            <input type="file" id="profile_pic" name="profile_pic" style="display: none;" onchange="previewImage(this)">
+        </div>
+
+        <div style="text-align: left; margin-bottom: 0.5rem;">
+            <label for="username" style="color: var(--text-secondary); font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 0.5rem;">ATHLETE ID (LOGIN)</label>
+        </div>
+        <input type="text" id="username" name="username" class="premium-input" required placeholder="CHOOSE ID">
+        
+        <div style="text-align: left; margin-bottom: 0.5rem;">
+            <label for="email" style="color: var(--text-secondary); font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 0.5rem;">EMAIL ADDRESS</label>
+        </div>
+        <input type="email" id="email" name="email" class="premium-input" required placeholder="SECURE EMAIL">
+        
+        <div style="text-align: left; margin-bottom: 0.5rem;">
+            <label for="phone" style="color: var(--text-secondary); font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 0.5rem;">MOBILE NUMBER</label>
+        </div>
+        <input type="tel" id="phone" name="phone" class="premium-input" required placeholder="10-DIGIT MOBILE NUMBER" pattern="[0-9]{10}" maxlength="10" title="Please enter exactly 10 digits" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        
+        <div style="text-align: left; margin-bottom: 0.5rem;">
+            <label for="password" style="color: var(--text-secondary); font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 0.5rem;">SECURE PASSCODE</label>
+        </div>
+        <div style="position: relative;">
+            <input type="password" id="password" name="password" class="premium-input" required placeholder="STRONG PASSCODE">
+            <i class="fas fa-eye" id="togglePassword" style="position: absolute; right: 20px; top: 18px; cursor: pointer; color: var(--text-dim); transition: 0.3s;" onclick="togglePasswordVisibility()"></i>
+        </div>
+        
+        <div style="text-align: left; margin-bottom: 0.5rem; margin-top: 1.2rem;">
+            <label for="role" style="color: var(--text-secondary); font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-left: 0.5rem;">SELECT ROLE</label>
+        </div>
+        <select name="role" id="role" class="premium-input" required style="cursor: pointer;" onchange="toggleExperience()">
+            <option value="user">ATHLETE (MEMBER)</option>
+            <option value="trainer">ELITE COACH (MASTER)</option>
+            <option value="admin">DIRECTOR (ADMIN)</option>
+        </select>
+        
+        <div id="trainer-fields" style="display: none; ">
+            <input type="text" name="specialization" class="premium-input" placeholder="SPECIALIZATION (e.g., STRENGTH TRAINING)">
+            <input type="number" name="experience" class="premium-input" placeholder="YEARS OF EXPERIENCE" min="0">
+        </div>
+
+        <div id="member-fields" style="display: block;  margin-bottom: 1.5rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 1.5rem;">
+                <input type="number" step="0.1" name="height" class="premium-input" placeholder="HEIGHT (CM)" style="margin-bottom: 0;">
+                <input type="number" step="0.1" name="weight" class="premium-input" placeholder="WEIGHT (KG)" style="margin-bottom: 0;">
+            </div>
+            
+            <label style="color: var(--text-secondary); font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px; display: block; margin-bottom: 1rem; text-transform: uppercase;">SELECT WORKOUT DAYS</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                {% for day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+                <label style="cursor: pointer;">
+                    <input type="checkbox" name="workout_days" value="{{ day }}" style="display: none;" onchange="this.parentElement.style.background = this.checked ? 'rgba(255, 122, 0, 0.2)' : 'rgba(255,255,255,0.03)'; this.parentElement.style.borderColor = this.checked ? 'var(--primary-orange)' : 'var(--glass-border)';">
+                    <div style="padding: 8px 12px; border: 1px solid var(--glass-border); border-radius: 10px; background: rgba(255,255,255,0.03); font-size: 0.75rem; font-weight: 700; transition: 0.3s; color: white;">{{ day.upper() }}</div>
+                </label>
+                {% endfor %}
+            </div>
+
+            <label style="color: var(--text-secondary); font-size: 0.65rem; font-weight: 800; letter-spacing: 1.5px; display: block; margin-top: 2rem; margin-bottom: 1rem; text-transform: uppercase;">SELECT MEMBERSHIP TIER (OPTIONAL)</label>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <label style="cursor: pointer; display: block;">
+                    <input type="radio" name="plan_id" value="" style="display: none;" onchange="updatePlanSelection(this)">
+                    <div class="plan-card" style="padding: 1.2rem; border: 1px solid var(--glass-border); border-radius: 16px; background: rgba(255,255,255,0.02); transition: 0.3s; text-align: left; position: relative; overflow: hidden;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 800; font-size: 0.9rem; color: white;">NO PLAN / DECIDE LATER</span>
+                            <span style="font-weight: 900; color: var(--text-dim);">₹0</span>
+                        </div>
+                        <div style="font-size: 0.65rem; color: var(--text-dim); margin-top: 5px; line-height: 1.4;">
+                            Browse plans after registration
+                        </div>
+                    </div>
+                </label>
+                {% for plan in plans %}
+                <label style="cursor: pointer; display: block;">
+                    <input type="radio" name="plan_id" value="{{ plan.id }}" style="display: none;" onchange="updatePlanSelection(this)">
+                    <div class="plan-card" style="padding: 1.2rem; border: 1px solid var(--glass-border); border-radius: 16px; background: rgba(255,255,255,0.02); transition: 0.3s; text-align: left; position: relative; overflow: hidden;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 800; font-size: 0.9rem; color: white;">{{ plan.name.upper() }}</span>
+                            <span style="font-weight: 900; color: var(--primary-orange);">₹{{ plan.price }}</span>
+                        </div>
+                        <div style="font-size: 0.65rem; color: var(--text-dim); margin-top: 5px; line-height: 1.4;">
+                            {{ plan.features }}
+                        </div>
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <script>
+            function updatePlanSelection(radio) {
+                const cards = document.querySelectorAll('.plan-card');
+                cards.forEach(card => {
+                    card.style.background = 'rgba(255,255,255,0.02)';
+                    card.style.borderColor = 'var(--glass-border)';
+                    card.style.transform = 'scale(1)';
+                });
+                const selectedCard = radio.nextElementSibling;
+                selectedCard.style.background = 'rgba(255, 122, 0, 0.1)';
+                selectedCard.style.borderColor = 'var(--primary-orange)';
+                selectedCard.style.transform = 'scale(1.02)';
+            }
+        </script>
+
+        <button type="submit" class="premium-btn" style="margin-top: 1.5rem;">REGISTER</button>
+    </form>
+    
+    <div style="margin-top: 3rem; border-top: 1px solid var(--glass-border); padding-top: 2rem;">
+        <p style="color: var(--text-dim); font-size: 0.8rem; font-weight: 600; letter-spacing: 1px;">ALREADY REGISTERED? <a href="{{ url_for('login') }}" class="circle-transition-link" style="color: var(--primary-orange); text-decoration: none; border-bottom: 1px solid var(--primary-orange);">LOGIN</a></p>
+    </div>
+</div>
+
+<script>
+    function toggleExperience() {
+        const role = document.getElementById('role').value;
+        const trainerField = document.getElementById('trainer-fields');
+        const memberField = document.getElementById('member-fields');
+        const planRadios = document.querySelectorAll('input[name="plan_id"]');
+        
+        if (role === 'trainer') {
+            trainerField.style.display = 'block';
+            memberField.style.display = 'none';
+            planRadios.forEach(r => r.required = false);
+        } else if (role === 'user') {
+            trainerField.style.display = 'none';
+            memberField.style.display = 'block';
+            planRadios.forEach(r => r.required = true);
+        } else {
+            trainerField.style.display = 'none';
+            memberField.style.display = 'none';
+            planRadios.forEach(r => r.required = false);
+        }
+    }
+
+    function previewImage(input) {
+        const preview = document.getElementById('pic-preview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.style.backgroundImage = `url(${e.target.result})`;
+                preview.style.backgroundSize = 'cover';
+                preview.style.backgroundPosition = 'center';
+                preview.style.borderStyle = 'solid';
+                preview.style.borderColor = 'var(--primary-orange)';
+                preview.innerHTML = '';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}
+

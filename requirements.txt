@@ -1,0 +1,8 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-Bcrypt
+mysql-connector-python
+reportlab
+Werkzeug
+python-dotenv

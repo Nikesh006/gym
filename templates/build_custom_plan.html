@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 4rem; ">
+    <h1 style="font-size: 2.75rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.5rem; color: white;">BUILD <span>CUSTOM PLAN</span></h1>
+    <p class="dashboard-subtitle">PAY ONLY FOR WHAT YOU UTILIZE</p>
+</div>
+
+<div class="data-card" style="padding: 3rem; ">
+    <form action="{{ url_for('build_custom_plan') }}" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;">
+            <!-- Days Selection -->
+            <div>
+                <h3 style="font-weight: 800; margin-bottom: 1.5rem; color: var(--text-accent);">SELECT TRAINING DAYS</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for day in days_of_week %}
+                    <label style="display: flex; align-items: center; gap: 15px; cursor: pointer; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border);">
+                        <input type="checkbox" name="days" value="{{ day }}" style="accent-color: var(--primary-orange); width: 1.2rem; height: 1.2rem;">
+                        <span style="font-weight: 700; color: white;">{{ day.upper() }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Amenities Selection -->
+            <div>
+                <h3 style="font-weight: 800; margin-bottom: 1.5rem; color: var(--text-accent);">SELECT AMENITIES</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for amenity in amenities %}
+                    <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border);">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="checkbox" name="amenities" value="{{ amenity.id }}" style="accent-color: var(--primary-orange); width: 1.2rem; height: 1.2rem;">
+                            <span style="font-weight: 700; color: white;">{{ amenity.name.upper() }}</span>
+                        </div>
+                        <span style="font-weight: 800; color: var(--text-secondary); font-size: 0.8rem;">₹{{ amenity.price_per_day }}/DAY</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                <div style="margin-top: 3rem; padding: 2rem; background: rgba(255, 122, 0, 0.05); border-radius: 20px; border: 1px dashed var(--primary-orange);">
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6;">
+                        <i class="fas fa-info-circle" style="color: var(--primary-orange); margin-right: 5px;"></i>
+                        Base gym access fee of <strong>₹50/day</strong> applies to all custom plans. 
+                        Total is calculated as: <strong>(Base + Amenities) × Selected Days × 4 Weeks</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="premium-btn" style="width: 100%; margin-top: 4rem; padding: 1.5rem; font-size: 1rem;">SUBMIT CUSTOM PROTOCOL REQUEST</button>
+    </form>
+</div>
+{% endblock %}
+

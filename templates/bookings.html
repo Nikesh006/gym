@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 4rem;  display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 2rem;">
+    <div>
+        <div style="margin-bottom: 1rem;">
+            <a href="{{ url_for('dashboard') }}" style="color: var(--text-secondary); text-decoration: none; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-arrow-left"></i> BACK TO DASHBOARD
+            </a>
+        </div>
+        <h1 style="font-size: 2.75rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.5rem; color: white;">SESSION <span>BOOKINGS</span></h1>
+        <p class="dashboard-subtitle">YOUR SCHEDULED TRANSFORMATION SLOTS</p>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+        <!-- Date Filter Protocol -->
+        <form action="{{ url_for('my_bookings') }}" method="GET" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); padding: 0.5rem 1rem; border-radius: 12px; border: 1px solid var(--glass-border);">
+            <label for="date" style="font-size: 0.65rem; font-weight: 900; color: var(--text-secondary); letter-spacing: 1px;">TARGET DATE</label>
+            <input type="date" name="date" id="date" value="{{ selected_date or '' }}" class="premium-input" style="margin-bottom: 0; padding: 0.5rem; font-size: 0.8rem; width: auto; background: none; border: none;">
+            <button type="submit" style="background: var(--primary-orange); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.7rem; font-weight: 800; cursor: pointer;">FILTER</button>
+            {% if selected_date %}
+            <a href="{{ url_for('my_bookings') }}" style="color: #EF4444; font-size: 0.7rem; font-weight: 800; text-decoration: none; margin-left: 5px;">RESET</a>
+            {% endif %}
+        </form>
+
+        {% if current_user.role in ['admin', 'user'] %}
+        <a href="{{ url_for('book_session') }}" class="premium-btn" style="width: auto; text-decoration: none; padding: 1rem 2rem; border-radius: 14px; font-size: 0.8rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-calendar-plus"></i> <span>{{ 'CREATE BOOKING' if current_user.role == 'admin' else 'BOOK NEW SESSION' }}</span>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="data-card" style="padding: 2.5rem; ">
+    <table class="premium-table">
+        <thead>
+            <tr>
+                <th>DATE</th>
+                <th>TIME</th>
+                <th>{{ 'ATHLETE' if current_user.role in ['trainer', 'admin'] else 'COACH' }}</th>
+                <th>EQUIPMENT</th>
+                <th>STATUS</th>
+                <th style="text-align: right;">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+            <tr>
+                <td style="font-weight: 700;">
+                    {{ booking.booking_date.strftime('%B %d, %Y').upper() if booking.booking_date else 'NO DATE' }}
+                </td>
+                <td style="color: var(--text-accent); font-weight: 800;">
+                    {% if booking.booking_time_from and booking.booking_time_to %}
+                        {{ booking.booking_time_from.strftime('%I:%M %p') }} - {{ booking.booking_time_to.strftime('%I:%M %p') }}
+                    {% else %}
+                        TIME NOT SET
+                    {% endif %}
+                </td>
+                <td style="color: white; font-weight: 600;">
+                    {% if current_user.role in ['trainer', 'admin'] %}
+                        {{ (booking.member.full_name or '').upper() }}
+                    {% else %}
+                        {{ (booking.trainer.full_name or '').upper() }}
+                    {% endif %}
+                </td>
+                <td style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700;">
+                    {{ (booking.equipment.name or 'NONE').upper() if booking.equipment else 'NONE' }}
+                </td>
+                <td>
+                    <span style="background: rgba(255, 122, 0, 0.1); color: {{ '#10B981' if booking.status == 'Confirmed' else '#EF4444' if booking.status == 'Cancelled' else 'var(--primary-orange)' }}; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 800; border: 1px solid rgba(255, 122, 0, 0.1);">
+                        {{ (booking.status or '').upper() }}
+                    </span>
+                </td>
+                <td style="text-align: right; display: flex; gap: 10px; justify-content: flex-end;">
+                    {% if booking.status == 'Pending' or (current_user.role == 'user' and booking.status == 'Confirmed') %}
+                        {% if current_user.role in ['trainer', 'admin'] %}
+                            {% if booking.status == 'Pending' %}
+                            <form action="{{ url_for('update_booking_status', booking_id=booking.id) }}" method="POST">
+                                <input type="hidden" name="status" value="Confirmed">
+                                <button type="submit" style="background: none; border: none; color: #10B981; font-weight: 800; font-size: 0.65rem; cursor: pointer; letter-spacing: 1px;">CONFIRM</button>
+                            </form>
+                            <form action="{{ url_for('update_booking_status', booking_id=booking.id) }}" method="POST">
+                                <input type="hidden" name="status" value="Cancelled">
+                                <button type="submit" style="background: none; border: none; color: #EF4444; font-weight: 800; font-size: 0.65rem; cursor: pointer; letter-spacing: 1px;">CANCEL</button>
+                            </form>
+                            {% endif %}
+                        {% else %}
+                            <button type="button" onclick="showAbortModal({{ booking.id }})" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #EF4444; padding: 4px 12px; border-radius: 6px; font-weight: 800; font-size: 0.6rem; cursor: pointer; letter-spacing: 1px;">CANCEL SESSION</button>
+                        {% endif %}
+                        {% else %}
+                        <span style="color: var(--text-dim); font-size: 0.65rem; font-weight: 800; letter-spacing: 1px;">NO ACTIONS</span>
+                        {% endif %}
+                        </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                        <td colspan="6" style="text-align: center; padding: 4rem; opacity: 0.3;">
+                        <i class="fas fa-calendar-times" style="font-size: 2.5rem; display: block; margin-bottom: 1.5rem;"></i>
+                        NO SESSIONS BOOKED YET
+                        </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                        </table>
+                        </div>
+
+                        <!-- Premium Abort Protocol Modal -->
+                        <div id="abortModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(2, 4, 8, 0.9); backdrop-filter: blur(20px); align-items: center; justify-content: center; z-index: 99999; ">
+                            <div class="auth-card" style="width: 500px; border: 2px solid #ff4d4d; box-shadow: 0 0 100px rgba(255, 77, 77, 0.2); padding: 4rem; position: relative; margin: auto !important; transform: none !important; left: auto !important; top: auto !important;">
+                                <div style="width: 80px; height: 80px; background: rgba(255, 77, 77, 0.1); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem;">
+                                    <i class="fas fa-radiation-alt" style="color: #ff4d4d; font-size: 2.5rem; "></i>
+                                </div>                        <h2 style="color: white; font-weight: 900; letter-spacing: -1px; margin-bottom: 1rem; font-size: 2rem; text-align: center;">ABORT PROTOCOL?</h2>
+                        <p style="color: #ff4d4d; font-weight: 800; letter-spacing: 2px; font-size: 0.7rem; margin-bottom: 2.5rem; text-transform: uppercase; text-align: center;">SCHEDULED TRANSFORMATION TERMINATION</p>
+
+                        <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); padding: 1.5rem; border-radius: 20px; color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 500; line-height: 1.6; margin-bottom: 2.5rem; text-align: center;">
+                        Confirming this action will erase your scheduled slot from the archive and release all reserved gear back into the athlete pool.
+                        </div>
+
+                        <form id="abortForm" method="POST">
+                        <div style="display: flex; gap: 1rem;">
+                        <button type="button" onclick="document.getElementById('abortModal').style.display='none'" class="premium-btn" style="flex: 1; background: rgba(255,255,255,0.05); color: white; border-color: var(--glass-border);">CANCEL THE ABORT</button>
+                        <button type="submit" class="premium-btn" style="flex: 1.5; background: #ff4d4d; color: white; border: none; font-weight: 900;">CONFIRM TERMINATION</button>
+                        </div>
+                        </form>
+                        </div>
+                        </div>
+
+                        <script>
+    function showAbortModal(bookingId) {
+        const modal = document.getElementById('abortModal');
+        const form = document.getElementById('abortForm');
+        form.action = `/cancel_booking/${bookingId}`;
+        
+        // Move modal to body to bypass sidebar transforms and center perfectly
+        document.body.appendChild(modal);
+        modal.style.display = 'flex';
+    }
+</script>
+
+                        <style>
+                        @keyframes pulse {
+                        0% { transform: scale(1); opacity: 1; }
+                        50% { transform: scale(1.1); opacity: 0.7; }
+                        100% { transform: scale(1); opacity: 1; }
+                        }
+                        </style>
+                        {% endblock %}
+

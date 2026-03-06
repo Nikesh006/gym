@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 4rem;">
+    <h1 style="font-size: 2.75rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.5rem; color: white;">MEMBER <span>LIST</span></h1>
+    <p class="dashboard-subtitle">CENTRAL MEMBER REPOSITORY</p>
+</div>
+
+<div class="data-card">
+    <div class="table-header">
+        <h3 style="font-weight: 700; letter-spacing: 1px;">ACTIVE MEMBERS</h3>
+        <span style="color: var(--text-secondary); font-size: 0.8rem; font-weight: 600;">{{ athletes|length }} TOTAL REGISTERED</span>
+    </div>
+    <table class="premium-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>FULL NAME</th>
+                <th>MEMBERSHIP</th>
+                <th>STATUS</th>
+                <th>VALID UNTIL</th>
+                <th>CONTACT</th>
+                <th style="text-align: right;">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for athlete in athletes %}
+            <tr>
+                <td style="color: var(--primary-orange); font-weight: 800;">#{{ loop.index }}</td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="avatar" style="width: 24px; height: 24px; font-size: 0.6rem; background: var(--orange-glow); color: var(--primary-orange); overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid rgba(255, 122, 0, 0.2);">
+                            {% if athlete.user.profile_pic and athlete.user.profile_pic != 'default.png' %}
+                                <img src="{{ url_for('static', filename='uploads/' + athlete.user.profile_pic) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                {{ (athlete.full_name[:1] or 'A').upper() }}
+                            {% endif %}
+                        </div>
+                        <span style="font-weight: 700; font-size: 0.85rem;">{{ (athlete.full_name or 'Unknown').upper() }}</span>
+                    </div>
+                </td>
+                <td style="color: var(--text-accent);">{{ (athlete.membership_type or 'Standard').upper() }}</td>
+                <td>
+                    {% if athlete.is_approved %}
+                        {% if athlete.user.deletion_requested %}
+                        <span style="background: rgba(255, 94, 94, 0.1); color: #FF5E5E; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; border: 1px solid rgba(255, 94, 94, 0.2); ">
+                            DELETION REQUESTED
+                        </span>
+                        {% else %}
+                        <span style="background: rgba(16, 185, 129, 0.1); color: #10B981; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; border: 1px solid rgba(16, 185, 129, 0.2);">
+                            {{ (athlete.status or 'Active').upper() }}
+                        </span>
+                        {% endif %}
+                    {% else %}
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="background: rgba(255, 94, 94, 0.1); color: #FF5E5E; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; border: 1px solid rgba(255, 94, 94, 0.2);">
+                            PENDING
+                        </span>
+                        {% if current_user.role == 'admin' %}
+                        <form action="{{ url_for('approve_member', member_id=athlete.id) }}" method="POST">
+                            <button type="submit" style="background: var(--primary-orange); color: white; border: none; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 0 10px var(--orange-glow);">APPROVE</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+                <td style="color: white; font-weight: 700; font-size: 0.8rem;">
+                    {{ athlete.expiry_date.strftime('%Y-%m-%d') if athlete.expiry_date else 'N/A' }}
+                </td>
+                <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                    <i class="fas fa-phone" style="font-size: 0.7rem; margin-right: 5px; opacity: 0.5;"></i>
+                    {{ athlete.phone or 'N/A' }}
+                </td>
+                <td style="text-align: right;">
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; align-items: center;">
+                        <a href="{{ url_for('view_profile', user_id=athlete.user_id) }}" style="color: var(--text-secondary); text-decoration: none; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; line-height: 2;">PROFILE <i class="fas fa-arrow-right" style="font-size: 0.6rem; margin-left: 5px;"></i></a>
+                        
+                        {% if current_user.role == 'admin' %}
+                            {% if athlete.user.deletion_requested %}
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <form action="{{ url_for('reject_deletion', user_id=athlete.user_id) }}" method="POST">
+                                    <button type="submit" style="background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--glass-border); padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 800; cursor: pointer; transition: 0.3s;">REJECT</button>
+                                </form>
+                                <form action="{{ url_for('delete_member', member_id=athlete.id) }}" method="POST" onsubmit="return confirm('PERMANENT DELETION: Finalize account removal?');">
+                                    <button type="submit" style="background: #ff4d4d; color: white; border: none; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 0 10px rgba(255, 77, 77, 0.3);">APPROVE DELETION</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <form action="{{ url_for('delete_member', member_id=athlete.id) }}" method="POST" onsubmit="return confirm('WARNING: Are you sure you want to permanently delete this athlete? All their performance plans and payment records will be erased.');">
+                                <button type="submit" style="background: none; border: none; padding: 0; font-family: inherit; font-size: 0.7rem; letter-spacing: 1.5px; color: #ff4d4d; cursor: pointer; font-weight: 800; text-transform: uppercase;">DELETE <i class="fas fa-trash-alt" style="font-size: 0.6rem; margin-left: 5px;"></i></button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding: 4rem; text-align: center; color: var(--text-secondary);">
+                    <i class="fas fa-users-slash" style="font-size: 2.5rem; opacity: 0.2; margin-bottom: 1rem; display: block;"></i>
+                    NO ATHLETES REGISTERED IN THE POOL.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

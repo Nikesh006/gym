@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 4rem; ">
+    <h1 style="font-size: 2.75rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.5rem; color: white;">TRANSFORMATION <span>PROGRESS</span></h1>
+    <p class="dashboard-subtitle">TRACKING YOUR EVOLUTION ARCHIVE</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2.5rem; ">
+    <div class="data-card" style="padding: 2.5rem;">
+        <h3 style="font-weight: 700; letter-spacing: 1px; margin-bottom: 2rem;">WEIGHT HISTORY</h3>
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th>DATE</th>
+                    <th>WEIGHT</th>
+                    <th>CHANGE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in weight_logs|reverse %}
+                <tr>
+                    <td style="font-weight: 700;">{{ log.date.strftime('%B %d, %Y').upper() }}</td>
+                    <td style="color: var(--text-accent); font-weight: 800;">{{ log.weight }} KG</td>
+                    <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                        {% if not loop.last %}
+                            {% set prev_weight = weight_logs[loop.index0 + 1].weight %}
+                            {% set diff = log.weight - prev_weight %}
+                            <span style="color: {{ '#EF4444' if diff > 0 else '#10B981' if diff < 0 else 'white' }}; font-weight: 800;">
+                                {{ '+' if diff > 0 }}{{ "%.1f"|format(diff) }} KG
+                            </span>
+                        {% else %}
+                            --
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" style="text-align: center; padding: 4rem; opacity: 0.3;">
+                        NO PROGRESS LOGS FOUND
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+        <div class="data-card" style="padding: 2.5rem; text-align: center; border-color: rgba(16, 185, 129, 0.2);">
+            <div style="font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 2px; text-transform: uppercase;">Total Transformation</div>
+            {% if weight_logs|length >= 2 %}
+                {% set total_diff = weight_logs[-1].weight - weight_logs[0].weight %}
+                <div style="font-size: 2.5rem; font-weight: 900; color: #10B981; margin: 1rem 0;">{{ "%.1f"|format(total_diff|abs) }} KG</div>
+                <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-secondary);">{{ 'LOSS' if total_diff < 0 else 'GAIN' if total_diff > 0 else 'MAINTAINED' }}</div>
+            {% else %}
+                <div style="font-size: 1.5rem; font-weight: 900; color: var(--text-dim); margin: 1rem 0;">INSUFFICIENT DATA</div>
+            {% endif %}
+        </div>
+
+        <div class="data-card" style="padding: 2.5rem;">
+            <h3 style="font-weight: 800; margin-bottom: 1.5rem;">LOG NEW DATA</h3>
+            <form action="{{ url_for('update_weight') }}" method="POST">
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="font-size: 0.7rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 1px; display: block; margin-bottom: 0.5rem;">CURRENT WEIGHT (KG)</label>
+                    <input type="number" step="0.1" name="weight" value="{{ member.weight }}" required style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 12px; padding: 1rem; color: white; font-weight: 700; outline: none;">
+                </div>
+                <button type="submit" class="premium-btn" style="width: 100%;">RECORD TRANSFORMATION</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

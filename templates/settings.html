@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="margin-bottom: 4rem; ">
+    <h1 style="font-size: 2.75rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 0.5rem; color: white;">ACCOUNT <span>SETTINGS</span></h1>
+    <p class="dashboard-subtitle">PREFERENCES & SECURITY PROTOCOLS</p>
+</div>
+
+<!-- Danger Zone -->
+<div class="data-card" style="margin-top: 3rem; padding: 3rem; background: rgba(255, 94, 94, 0.02); border: 1px solid rgba(255, 94, 94, 0.1); ">
+    <h3 style="font-weight: 700; margin-bottom: 1rem; color: #FF5E5E; font-size: 1.1rem; letter-spacing: 1px;">DANGER ZONE</h3>
+    <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 2.5rem; font-size: 0.9rem;">Permanently erase your identity and all associated transformation data from the NAMMUDE network. This action is irreversible.</p>
+    
+    <div style="background: rgba(255, 94, 94, 0.05); border-radius: 20px; padding: 2rem; border: 1px dashed rgba(255, 94, 94, 0.2);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="max-width: 60%;">
+                <div style="font-weight: 800; color: white; font-size: 0.9rem; letter-spacing: 0.5px;">ACCOUNT TERMINATION</div>
+                <div style="font-size: 0.75rem; color: #FF5E5E; margin-top: 5px; font-weight: 600;">ALL WORKOUT PLANS, PAYMENTS, AND PROFILE DATA WILL BE WIPED.</div>
+            </div>
+            <form action="{{ url_for('delete_account') }}" method="POST" onsubmit="return confirmProtocol('THIS WILL PERMANENTLY ERASE YOUR IDENTITY AND ALL TRANSFORMATION DATA FROM THE NAMMUDE NETWORK. THIS ACTION IS IRREVERSIBLE AND REQUIRES ADMIN AUTHORIZATION TO FINALIZE.', this);">
+                <button type="submit" class="logout-btn-premium" style="width: auto; padding: 0.8rem 2.5rem !important; border-radius: 12px !important; cursor: pointer;">
+                    TERMINATE
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
