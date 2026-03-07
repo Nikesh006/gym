@@ -95,7 +95,7 @@ def login():
         password = request.form.get('password')
         user = User.query.filter_by(username=username).first()
         
-        if user and user.password == password:
+        if user and bcrypt.check_password_hash(user.password, password):
             if user.deletion_requested:
                 flash('Your account is scheduled for deletion and is pending admin approval. Access restricted.', 'danger')
                 return redirect(url_for('login'))
@@ -156,7 +156,8 @@ def register():
             flash('Username or Email already exists.', 'danger')
             return redirect(url_for('register'))
 
-        new_user = User(username=username, email=email, phone=phone, password=password, role=role, profile_pic=profile_pic_filename)
+        hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+        new_user = User(username=username, email=email, phone=phone, password=hashed_password, role=role, profile_pic=profile_pic_filename)
         db.session.add(new_user)
         db.session.commit()
 
@@ -1592,8 +1593,5 @@ def delete_account():
     flash('PROTOCOL VIOLATION: ACCOUNT REMOVAL REQUEST SUBMITTED FOR ADMIN AUTHORIZATION. IDENTITY WILL BE WIPED UPON APPROVAL.', 'danger')
     logout_user()
     return redirect(url_for('register'))
-# Necessary for Vercel deployment
-app = app
-
 if __name__ == '__main__':
     app.run(debug=True)

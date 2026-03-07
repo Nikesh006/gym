@@ -6,9 +6,10 @@ venv/
 ENV/
 .env
 
-# Database (Exclude SQLite for safety)
-*.db
+# Database
+instance/
 *.sqlite3
+*.db
 
 # OS
 .DS_Store
@@ -18,7 +19,3 @@ Thumbs.db
 static/uploads/*
 !static/uploads/.gitkeep
 gym-master/__pycache__/
-*.zip
-*.sql
-gym_data_csv/
-export_to_csv.py
