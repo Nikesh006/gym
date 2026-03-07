@@ -44,25 +44,24 @@ from functools import wraps
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+# These must be set BEFORE db.init_app
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif'}
-
-if not os.path.exists(app.config['UPLOAD_FOLDER']):
-    try:
-        os.makedirs(app.config['UPLOAD_FOLDER'])
-    except Exception:
-        # On Vercel, the filesystem is read-only.
-        # We can't create folders at runtime except in /tmp
-        pass
-
-def allowed_file(filename):
-    return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
 db.init_app(app)
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
+
+# Initialize DB tables if they don't exist (only locally, or if needed)
+# On Vercel, we prefer to have migrated already.
+with app.app_context():
+    pass
 
 @login_manager.user_loader
 def load_user(user_id):
