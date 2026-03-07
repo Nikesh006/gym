@@ -99,6 +99,15 @@ def trainer_shift_required(f):
 def home():
     return redirect(url_for('login'))
 
+@app.route('/health')
+def health():
+    try:
+        # Check database connection
+        db.session.execute(text('SELECT 1'))
+        return {"status": "healthy", "database": "connected"}, 200
+    except Exception as e:
+        return {"status": "error", "database": str(e)}, 500
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
