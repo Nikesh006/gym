@@ -61,7 +61,11 @@ def allowed_file(filename):
 # Initialize DB tables if they don't exist (only locally, or if needed)
 # On Vercel, we prefer to have migrated already.
 with app.app_context():
-    pass
+    try:
+        # Force table creation on boot to prevent "relation does not exist" 500 errors
+        db.create_all()
+    except Exception as e:
+        print(f"Error creating tables: {e}")
 
 @login_manager.user_loader
 def load_user(user_id):
