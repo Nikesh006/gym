@@ -39,7 +39,12 @@ app.config['UPLOAD_FOLDER'] = 'static/uploads'
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif'}
 
 if not os.path.exists(app.config['UPLOAD_FOLDER']):
-    os.makedirs(app.config['UPLOAD_FOLDER'])
+    try:
+        os.makedirs(app.config['UPLOAD_FOLDER'])
+    except Exception:
+        # On Vercel, the filesystem is read-only.
+        # We can't create folders at runtime except in /tmp
+        pass
 
 def allowed_file(filename):
     return '.' in filename and \
