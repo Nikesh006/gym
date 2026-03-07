@@ -105,7 +105,8 @@ def health():
         db.session.execute(text('SELECT 1'))
         return {"status": "healthy", "database": "connected"}, 200
     except Exception as e:
-        return {"status": "error", "database": str(e)}, 500
+        # IMPORTANT: This will show the real error on your screen
+        return {"status": "error", "message": str(e), "db_uri": str(app.config['SQLALCHEMY_DATABASE_URI']).split('@')[1] if '@' in str(app.config['SQLALCHEMY_DATABASE_URI']) else "No URI"}, 500
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
