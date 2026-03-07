@@ -19,11 +19,20 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 # Register a font that supports Unicode INR symbol (₹)
+# On Vercel (Linux), Windows paths will fail. 
+# We'll default to Helvetica and only try to load Arial if it's available in a common Linux path or local folder.
+USE_FONT = 'Helvetica'
 try:
-    pdfmetrics.registerFont(TTFont('Arial', 'C:\\Windows\\Fonts\\arial.ttf'))
-    USE_FONT = 'Arial'
+    # Potential Linux font paths or a local copy if you add one to your repo
+    linux_font_path = '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf'
+    if os.path.exists(linux_font_path):
+        pdfmetrics.registerFont(TTFont('Arial', linux_font_path))
+        USE_FONT = 'Arial'
+    elif os.path.exists('C:\\Windows\\Fonts\\arial.ttf'):
+        pdfmetrics.registerFont(TTFont('Arial', 'C:\\Windows\\Fonts\\arial.ttf'))
+        USE_FONT = 'Arial'
 except Exception as e:
-    USE_FONT = 'Helvetica' # Fallback
+    pass
 
 from sqlalchemy import text
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
